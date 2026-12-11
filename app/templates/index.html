@@ -1,0 +1,45 @@
+{% extends "base.html" %}
+{% block title %}Tasks · Task Desk{% endblock %}
+{% block content %}
+  <section class="page-head">
+    <div>
+      <p class="eyebrow">Task list</p>
+      <h1>What the group is working on</h1>
+      <p class="lede">Create a task, assign it, and move it from To Do to Done. Every change is stored in PostgreSQL.</p>
+    </div>
+  </section>
+
+  <nav class="filters" aria-label="Filter by status">
+    <a class="chip {% if active_filter == 'All' %}is-active{% endif %}" href="{{ url_for('tasks.index') }}">All</a>
+    {% for status in statuses %}
+      <a class="chip {% if active_filter == status %}is-active{% endif %}" href="{{ url_for('tasks.index', status=status) }}">{{ status }}</a>
+    {% endfor %}
+  </nav>
+
+  {% if tasks %}
+    <ul class="task-list">
+      {% for task in tasks %}
+        <li>
+          <a class="task-card status-{{ task.status | lower | replace(' ', '-') }}" href="{{ url_for('tasks.detail', task_id=task.id) }}">
+            <div class="task-card-top">
+              <span class="pill">{{ task.status }}</span>
+              {% if task.due_date %}
+                <span class="meta">Due {{ task.due_date.strftime('%b %d, %Y') }}</span>
+              {% else %}
+                <span class="meta">No due date</span>
+              {% endif %}
+            </div>
+            <h2>{{ task.title }}</h2>
+            <p class="assignee">{% if task.assignee %}{{ task.assignee }}{% else %}Unassigned{% endif %}</p>
+          </a>
+        </li>
+      {% endfor %}
+    </ul>
+  {% else %}
+    <div class="empty">
+      <h2>Nothing in this view</h2>
+      <p>No tasks match {{ active_filter }}. Create one, or switch the filter.</p>
+      <a class="button" href="{{ url_for('tasks.create') }}">New task</a>
+    </div>
+  {% endif %}
+{% endblock %}
