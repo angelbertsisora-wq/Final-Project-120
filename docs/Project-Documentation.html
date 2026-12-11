@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Task Desk — Project Documentation</title>
+  <style>
+    @page { margin: 18mm; }
+    body {
+      margin: 0 auto;
+      max-width: 820px;
+      padding: 32px 24px 64px;
+      color: #1e1a17;
+      background: #fff;
+      font: 16px/1.5 Georgia, "Times New Roman", serif;
+    }
+    h1, h2, h3 { font-family: Georgia, serif; line-height: 1.2; }
+    h1 { font-size: 2rem; margin-bottom: 0.2rem; }
+    h2 { margin-top: 2rem; font-size: 1.35rem; border-bottom: 1px solid #e4d7c6; padding-bottom: 0.25rem; }
+    h3 { margin-top: 1.3rem; font-size: 1.05rem; }
+    .meta { color: #6e655c; margin-top: 0; }
+    code, pre { font-family: Consolas, "Courier New", monospace; font-size: 0.86rem; }
+    pre {
+      background: #f6f1e8;
+      padding: 12px 14px;
+      overflow-x: auto;
+      white-space: pre-wrap;
+    }
+    table { border-collapse: collapse; width: 100%; margin: 1rem 0; }
+    th, td { border: 1px solid #e4d7c6; padding: 6px 8px; text-align: left; vertical-align: top; }
+    th { background: #f6f1e8; }
+    img { width: 100%; height: auto; }
+    .diagram { background: #f3ecdf; padding: 8px; }
+  </style>
+</head>
+<body>
+  <h1>Task Desk</h1>
+  <p class="meta">Dockerized Task Management System<br>
+  IT 120 — Integrative Programming and Technologies 2<br>
+  Final Project, 1st Semester, 2026–2027<br>
+  Option 2: a new web application, packaged and run with Docker.<br>
+  Group members: add names before submission.</p>
+
+  <h2>1. System overview</h2>
+  <p>Task Desk is a browser application for tracking group work. A task has a title, a description, an assignee, a status, and an optional due date. The status is one of <strong>To Do</strong>, <strong>In Progress</strong>, or <strong>Done</strong>.</p>
+  <p>A person can view every task or filter by status, open one task, create a task, update a task, and delete a task. There is no login. The assignee is a name typed into the form.</p>
+  <p>The first time the web container starts against an empty database, it creates the <code>tasks</code> table and inserts four sample tasks. Restarts keep the rows already stored in the database volume.</p>
+
+  <h2>2. Technologies used</h2>
+  <table>
+    <tr><th>Piece</th><th>Choice</th><th>Role</th></tr>
+    <tr><td>Language</td><td>Python 3.12</td><td>Application code</td></tr>
+    <tr><td>Web framework</td><td>Flask 3.1</td><td>Routes, forms, and HTML rendering</td></tr>
+    <tr><td>Templates</td><td>Jinja</td><td>The pages the browser shows</td></tr>
+    <tr><td>ORM</td><td>Flask-SQLAlchemy</td><td>Maps the Task class to the tasks table</td></tr>
+    <tr><td>Database driver</td><td>psycopg2</td><td>Connects Python to PostgreSQL</td></tr>
+    <tr><td>App server</td><td>Gunicorn</td><td>Serves Flask inside the container</td></tr>
+    <tr><td>Database</td><td>PostgreSQL 16</td><td>Stores tasks</td></tr>
+    <tr><td>Containers</td><td>Docker and Docker Compose</td><td>Builds the web image and runs both services</td></tr>
+  </table>
+
+  <h2>3. Docker architecture</h2>
+  <p>Docker Client is the <code>docker</code> command. It talks to Docker Engine, which builds images and runs containers. An image is the packaged filesystem and start command. A container is a running instance of an image. This project builds the image locally and does not push it to a registry.</p>
+  <p>The browser uses host port 8000, which maps to port 8000 in the <code>taskdesk-web</code> container. That container reaches PostgreSQL at the hostname <code>db</code> on the Compose network. PostgreSQL stores its files on the named volume <code>pgdata</code>.</p>
+  <h3>Dockerfile</h3>
+  <p>The Dockerfile starts from <code>python:3.12-slim</code>, installs the packages in <code>requirements.txt</code>, copies the source, exposes port 8000, and starts Gunicorn with <code>wsgi:app</code>. On startup, <code>wsgi.py</code> creates the tables and seeds sample tasks when the table is empty. It retries the database connection during the first boot. The database engine checks a connection before using it, so restarting the database container does not leave the web container holding a closed connection.</p>
+  <h3>Docker Compose</h3>
+  <p>Service <code>db</code> uses <code>postgres:16</code>. The database name, user, and password come from <code>.env</code>. The volume <code>pgdata</code> is mounted at <code>/var/lib/postgresql/data</code>. A health check runs <code>pg_isready</code>.</p>
+  <p>Service <code>web</code> builds the local Dockerfile, publishes <code>8000:8000</code>, and sets <code>DATABASE_URL</code> with the <code>postgresql+psycopg2</code> driver and the <code>db</code> hostname. It waits until the database health check passes.</p>
+  <p><code>docker compose down</code> removes the containers and keeps <code>pgdata</code>. <code>docker compose down -v</code> deletes the volume and the saved tasks.</p>
+  <h3>Environment variables</h3>
+  <table>
+    <tr><th>Variable</th><th>Purpose</th></tr>
+    <tr><td>POSTGRES_DB</td><td>Database name</td></tr>
+    <tr><td>POSTGRES_USER</td><td>Database user</td></tr>
+    <tr><td>POSTGRES_PASSWORD</td><td>Database password</td></tr>
+    <tr><td>DATABASE_URL</td><td>Connection string used by Flask</td></tr>
+    <tr><td>SECRET_KEY</td><td>Signs the data Flask uses for flash messages</td></tr>
+  </table>
+  <p><code>.env.example</code> lists the names with placeholders. The real <code>.env</code> stays out of Git.</p>
+  <h3>Containerization and virtual machines</h3>
+  <p>A virtual machine virtualizes hardware and boots a full guest operating system. A container shares the host kernel and packages the application with the libraries it needs. Docker fits this project because Flask and PostgreSQL start together, with the same port, password, and volume, on any computer that has Docker Desktop.</p>
+
+  <h2>4. Implementation</h2>
+  <p><code>app/models.py</code> defines <code>Task</code> with columns <code>id</code>, <code>title</code>, <code>description</code>, <code>assignee</code>, <code>status</code>, <code>due_date</code>, and <code>created_at</code>.</p>
+  <table>
+    <tr><th>Method and path</th><th>Action</th></tr>
+    <tr><td>GET /</td><td>List tasks. The status query filters the list.</td></tr>
+    <tr><td>GET /tasks/&lt;id&gt;</td><td>Show one task.</td></tr>
+    <tr><td>GET and POST /tasks/new</td><td>Create a task.</td></tr>
+    <tr><td>GET and POST /tasks/&lt;id&gt;/edit</td><td>Update a task.</td></tr>
+    <tr><td>POST /tasks/&lt;id&gt;/delete</td><td>Delete a task.</td></tr>
+  </table>
+  <p>The title is required. The status must be one of the three allowed values. Routes validate the form, then call the repository. They do not run SQL.</p>
+  <pre>repo = repository()
+if status in STATUSES:
+    tasks = repo.filter_by_status(status)
+else:
+    tasks = repo.get_all()</pre>
+  <pre>task = Task(
+    title=form["title"],
+    description=form["description"],
+    assignee=form["assignee"],
+    status=form["status"],
+    due_date=form["due_date"],
+)
+repository().add(task)</pre>
+
+  <h2>5. Testing results</h2>
+  <p id="testing">Verified on December 11, 2026 with Docker Engine 29.9.3.</p>
+  <ul>
+    <li><code>docker compose up --build -d</code> built the image <code>finalproject-web</code> and started <code>postgres:16</code>.</li>
+    <li><code>docker compose ps</code> showed <code>taskdesk-web</code> publishing <code>0.0.0.0:8000-&gt;8000/tcp</code> and <code>taskdesk-db</code> healthy. The database port is not published to the host.</li>
+    <li>The named volume is <code>finalproject_pgdata</code>.</li>
+    <li>In the browser, a task titled “Print the demo checklist” was created, then found with the To Do filter. Editing changed the title to “Print the demo checklist today” and the status to Done. Deleting “Record the YouTube walkthrough” removed that task. A missing task id shows the not-found page. A form with an empty title and an invalid status returns both error messages.</li>
+    <li><code>docker restart taskdesk-db</code> returned the database to healthy. The next request to http://localhost:8000/ responded with HTTP 200. The edited task was still stored. The deleted task was still gone.</li>
+    <li><code>docker stop taskdesk-web</code> and <code>docker start taskdesk-web</code> stop and start the web container. After start, the homepage responds again.</li>
+  </ul>
+  <p>Screenshots of the pages, the image list, the running services, and the volume are in the <code>screenshots</code> folder.</p>
+
+  <h2>Software Design Pattern Implementation</h2>
+  <h3>1. Selected Design Pattern</h3>
+  <p>Repository pattern.</p>
+  <h3>2. Purpose</h3>
+  <p>The Repository pattern puts every read and write of a particular kind of data behind one class. The rest of the application asks that class for objects. It does not assemble queries in the pages that happen to need the data.</p>
+  <h3>3. Reason for Selection</h3>
+  <p>Task Desk’s main job is storing and retrieving tasks. The brief lists the Repository pattern for database operations in systems such as inventory or student records. The same split fits tasks. <code>TaskRepository</code> is a class this project defines, so the demonstration can open one file and show the methods the pages call.</p>
+  <h3>4. Implementation</h3>
+  <ul>
+    <li><code>Task</code> in <code>app/models.py</code> is the object the rest of the application understands.</li>
+    <li><code>TaskRepository</code> in <code>app/repository.py</code> is the only class that queries the <code>tasks</code> table.</li>
+    <li>Each route builds a repository with the current database session: <code>TaskRepository(db.session)</code>.</li>
+    <li>List, detail, create, edit, and delete call <code>get_all</code>, <code>filter_by_status</code>, <code>get_by_id</code>, <code>add</code>, <code>update</code>, or <code>delete</code>.</li>
+    <li>Templates receive Task objects and render them. They do not talk to PostgreSQL.</li>
+    <li><code>app/seed.py</code> also uses <code>TaskRepository.add</code> for the sample tasks.</li>
+  </ul>
+  <h3>5. Code Implementation</h3>
+  <pre>class TaskRepository:
+    def __init__(self, session):
+        self.session = session
+
+    def get_all(self):
+        return self.session.query(Task).order_by(Task.created_at.desc()).all()
+
+    def filter_by_status(self, status):
+        return (
+            self.session.query(Task)
+            .filter(Task.status == status)
+            .order_by(Task.created_at.desc())
+            .all()
+        )
+
+    def get_by_id(self, task_id):
+        return self.session.get(Task, task_id)
+
+    def add(self, task):
+        self.session.add(task)
+        self.session.commit()
+        return task
+
+    def update(self, task, title, description, assignee, status, due_date):
+        task.title = title
+        task.description = description
+        task.assignee = assignee
+        task.status = status
+        task.due_date = due_date
+        self.session.commit()
+        return task
+
+    def delete(self, task):
+        self.session.delete(task)
+        self.session.commit()</pre>
+  <pre>task = repository().get_by_id(task_id)
+if task is None:
+    abort(404)</pre>
+  <pre>repository().update(
+    task,
+    title=form["title"],
+    description=form["description"],
+    assignee=form["assignee"],
+    status=form["status"],
+    due_date=form["due_date"],
+)</pre>
+  <h3>6. Architecture or Diagram</h3>
+  <p class="diagram"><img src="repository-pattern.svg" alt="Browser to routes to TaskRepository to PostgreSQL and the pgdata volume"></p>
+  <p>The browser sends HTTP to the web container on port 8000. The route validates the request, calls TaskRepository, and renders a template. The repository reads and writes Task rows in PostgreSQL. PostgreSQL stores its files on the pgdata volume.</p>
+  <h3>7. Benefits and Limitations</h3>
+  <p><strong>Benefits.</strong> The query for tasks with one status exists once. A change to ordering, or a later change of database API, stays in <code>app/repository.py</code>. The methods line up with create, view, update, and delete, which makes the pattern easy to show in the presentation.</p>
+  <p><strong>Limitations.</strong> The application is small, so the extra class is more structure than the current number of queries strictly needs. TaskRepository still uses the SQLAlchemy session, so it organizes data access without removing that dependency. Form rules, such as “a title is required,” live in the route, not in the repository.</p>
+
+  <h2>6. Demonstration script</h2>
+  <p>Record the screen with the project folder, a terminal, and the browser. The numbering matches the project brief.</p>
+  <ol>
+    <li>Introduce Task Desk as a task list: create tasks, assign them, and move them across To Do, In Progress, and Done.</li>
+    <li>The selected pattern is the Repository pattern.</li>
+    <li>Its purpose is to keep database access in one class. It fits because the system is a set of task records.</li>
+    <li>Show <code>docs/repository-pattern.svg</code>. Trace the browser, routes, templates, TaskRepository, PostgreSQL, and the volume.</li>
+    <li>Open <code>app/repository.py</code> and the list route in <code>app/routes.py</code>. Show that the route calls the repository instead of writing a query.</li>
+    <li>In the browser, filter by status, create a task, edit it, and delete a sample task.</li>
+    <li>Explain that the pages stay stable if the query changes. State the limit: validation still lives in the route, and the repository still depends on SQLAlchemy.</li>
+    <li>Explain that a container shares the host kernel and packages this app with its libraries. Docker starts Flask and PostgreSQL from one Compose file.</li>
+    <li>Open the Dockerfile and read each instruction.</li>
+    <li>Run <code>docker compose up --build -d</code> and <code>docker images</code>.</li>
+    <li>Show both services, the health check, and <code>depends_on</code> in <code>docker-compose.yml</code>.</li>
+    <li>Run <code>docker compose ps</code> and <code>docker ps</code>.</li>
+    <li>Point at <code>8000:8000</code>, then open http://localhost:8000.</li>
+    <li>Show the <code>pgdata</code> volume with <code>docker volume ls</code>. Create a task, run <code>docker restart taskdesk-db</code>, and show that the task remains. <code>docker compose down</code> keeps the volume. <code>docker compose down -v</code> deletes it.</li>
+    <li>Run <code>docker logs taskdesk-web</code>, <code>docker inspect taskdesk-web</code>, <code>docker stop taskdesk-web</code>, and <code>docker start taskdesk-web</code>.</li>
+    <li>After creating a task, show the row: <code>docker exec taskdesk-db psql -U taskuser -d taskdb -c "SELECT id, title, status FROM tasks ORDER BY id;"</code></li>
+    <li>Advantages: one command, the same setup for every member, and data that survives a restart. Limitations: Docker Desktop must be running, the first build downloads images, and deleting the volume deletes the tasks.</li>
+  </ol>
+  <p>Upload the recording to YouTube as Public or Unlisted. Submit the link, not the video file.</p>
+</body>
+</html>

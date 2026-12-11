@@ -1,0 +1,51 @@
+{% extends "base.html" %}
+{% block title %}{% if mode == 'create' %}New task{% else %}Edit task{% endif %} · Task Desk{% endblock %}
+{% block content %}
+  <p class="back">
+    {% if task %}
+      <a href="{{ url_for('tasks.detail', task_id=task.id) }}">Back to task</a>
+    {% else %}
+      <a href="{{ url_for('tasks.index') }}">Back to tasks</a>
+    {% endif %}
+  </p>
+  <section class="panel">
+    <p class="eyebrow">{% if mode == 'create' %}Create{% else %}Update{% endif %}</p>
+    <h1>{% if mode == 'create' %}New task{% else %}Edit task{% endif %}</h1>
+    <form class="stack" method="post">
+      <label>
+        Title
+        <input name="title" required maxlength="200" value="{{ form.title }}">
+      </label>
+      <label>
+        Description
+        <textarea name="description" rows="5">{{ form.description }}</textarea>
+      </label>
+      <div class="split">
+        <label>
+          Assignee
+          <input name="assignee" maxlength="120" value="{{ form.assignee }}" placeholder="Name of the person responsible">
+        </label>
+        <label>
+          Status
+          <select name="status">
+            {% for status in statuses %}
+              <option value="{{ status }}" {% if form.status == status %}selected{% endif %}>{{ status }}</option>
+            {% endfor %}
+          </select>
+        </label>
+      </div>
+      <label>
+        Due date
+        <input type="date" name="due_date" value="{{ form.due_raw }}">
+      </label>
+      <div class="actions">
+        <button class="button" type="submit">{% if mode == 'create' %}Create task{% else %}Save changes{% endif %}</button>
+        {% if task %}
+          <a class="button button-quiet" href="{{ url_for('tasks.detail', task_id=task.id) }}">Cancel</a>
+        {% else %}
+          <a class="button button-quiet" href="{{ url_for('tasks.index') }}">Cancel</a>
+        {% endif %}
+      </div>
+    </form>
+  </section>
+{% endblock %}

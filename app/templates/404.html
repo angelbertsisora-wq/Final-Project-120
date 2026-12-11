@@ -1,0 +1,9 @@
+{% extends "base.html" %}
+{% block title %}Not found · Task Desk{% endblock %}
+{% block content %}
+  <section class="empty">
+    <h1>That task is not here</h1>
+    <p>It may have been deleted, or the link is wrong.</p>
+    <a class="button" href="{{ url_for('tasks.index') }}">Back to tasks</a>
+  </section>
+{% endblock %}

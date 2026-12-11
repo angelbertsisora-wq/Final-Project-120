@@ -1,0 +1,35 @@
+{% extends "base.html" %}
+{% block title %}{{ task.title }} · Task Desk{% endblock %}
+{% block content %}
+  <p class="back"><a href="{{ url_for('tasks.index') }}">Back to tasks</a></p>
+  <article class="detail status-{{ task.status | lower | replace(' ', '-') }}">
+    <div class="task-card-top">
+      <span class="pill">{{ task.status }}</span>
+      <span class="meta">Created {{ task.created_at.strftime('%b %d, %Y') }}</span>
+    </div>
+    <h1>{{ task.title }}</h1>
+    <dl class="facts">
+      <div>
+        <dt>Assignee</dt>
+        <dd>{% if task.assignee %}{{ task.assignee }}{% else %}Unassigned{% endif %}</dd>
+      </div>
+      <div>
+        <dt>Due date</dt>
+        <dd>{% if task.due_date %}{{ task.due_date.strftime('%b %d, %Y') }}{% else %}None{% endif %}</dd>
+      </div>
+    </dl>
+    <div class="description">
+      {% if task.description %}
+        <p>{{ task.description }}</p>
+      {% else %}
+        <p class="muted">No description.</p>
+      {% endif %}
+    </div>
+    <div class="actions">
+      <a class="button" href="{{ url_for('tasks.edit', task_id=task.id) }}">Edit task</a>
+      <form method="post" action="{{ url_for('tasks.delete', task_id=task.id) }}" onsubmit="return confirm('Delete this task?');">
+        <button class="button button-quiet" type="submit">Delete</button>
+      </form>
+    </div>
+  </article>
+{% endblock %}
