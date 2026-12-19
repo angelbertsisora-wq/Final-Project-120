@@ -1,7 +1,11 @@
 {% extends "base.html" %}
 {% block title %}{{ task.title }} · Task Desk{% endblock %}
 {% block content %}
-  <p class="back"><a href="{{ url_for('tasks.index') }}">Back to tasks</a></p>
+  <p class="back">
+    <a class="back-button" href="{{ url_for('tasks.index') }}" aria-label="Back to tasks">
+      <img src="{{ url_for('tasks.image', filename='back_button.png') }}" alt="">
+    </a>
+  </p>
   <article class="detail status-{{ task.status | lower | replace(' ', '-') }}">
     <div class="task-card-top">
       <span class="pill">{{ task.status }}</span>
@@ -10,12 +14,12 @@
     <h1>{{ task.title }}</h1>
     <dl class="facts">
       <div>
-        <dt>Assignee</dt>
-        <dd>{% if task.assignee %}{{ task.assignee }}{% else %}Unassigned{% endif %}</dd>
+        <dt>Date</dt>
+        <dd>{% if task.due_date %}{{ task.due_date.strftime('%b %d, %Y') }}{% else %}None{% endif %}</dd>
       </div>
       <div>
-        <dt>Due date</dt>
-        <dd>{% if task.due_date %}{{ task.due_date.strftime('%b %d, %Y') }}{% else %}None{% endif %}</dd>
+        <dt>Assignee</dt>
+        <dd>{% if task.assignee %}{{ task.assignee }}{% else %}Unassigned{% endif %}</dd>
       </div>
     </dl>
     <div class="description">

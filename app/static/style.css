@@ -49,16 +49,10 @@ a { color: inherit; }
   text-decoration: none;
 }
 
-.mark {
-  display: grid;
-  place-items: center;
+.logo {
   width: 2.7rem;
   height: 2.7rem;
-  border-radius: 0.85rem;
-  background: var(--ink);
-  color: var(--paper);
-  font-family: "Fraunces", Georgia, serif;
-  font-weight: 680;
+  object-fit: contain;
 }
 
 .kicker,
@@ -233,6 +227,19 @@ h2 { margin: 0.35rem 0; font-size: 1.45rem; }
 
 .back { margin: 0 0 0.8rem; }
 .back a { color: var(--accent-dark); font-weight: 600; }
+
+.back-button {
+  display: inline-flex;
+  width: 2.6rem;
+  height: 2.6rem;
+  line-height: 0;
+}
+
+.back-button img {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
 
 .stack { display: grid; gap: 0.9rem; margin-top: 1rem; }
 

@@ -3,7 +3,9 @@
 {% block content %}
   <p class="back">
     {% if task %}
-      <a href="{{ url_for('tasks.detail', task_id=task.id) }}">Back to task</a>
+      <a class="back-button" href="{{ url_for('tasks.detail', task_id=task.id) }}" aria-label="Back to task">
+        <img src="{{ url_for('tasks.image', filename='back_button.png') }}" alt="">
+      </a>
     {% else %}
       <a href="{{ url_for('tasks.index') }}">Back to tasks</a>
     {% endif %}
@@ -22,8 +24,8 @@
       </label>
       <div class="split">
         <label>
-          Assignee
-          <input name="assignee" maxlength="120" value="{{ form.assignee }}" placeholder="Name of the person responsible">
+          Date
+          <input type="date" name="due_date" value="{{ form.due_raw }}">
         </label>
         <label>
           Status
@@ -35,8 +37,8 @@
         </label>
       </div>
       <label>
-        Due date
-        <input type="date" name="due_date" value="{{ form.due_raw }}">
+        Assignee
+        <input name="assignee" maxlength="120" value="{{ form.assignee }}" placeholder="Name of the person responsible">
       </label>
       <div class="actions">
         <button class="button" type="submit">{% if mode == 'create' %}Create task{% else %}Save changes{% endif %}</button>

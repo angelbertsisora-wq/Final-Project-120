@@ -5,7 +5,7 @@
     <div>
       <p class="eyebrow">Task list</p>
       <h1>What the group is working on</h1>
-      <p class="lede">Create a task, assign it, and move it from To Do to Done. Every change is stored in PostgreSQL.</p>
+      <p class="lede">Bring your team and tasks together.</p>
     </div>
   </section>
 
@@ -23,14 +23,10 @@
           <a class="task-card status-{{ task.status | lower | replace(' ', '-') }}" href="{{ url_for('tasks.detail', task_id=task.id) }}">
             <div class="task-card-top">
               <span class="pill">{{ task.status }}</span>
-              {% if task.due_date %}
-                <span class="meta">Due {{ task.due_date.strftime('%b %d, %Y') }}</span>
-              {% else %}
-                <span class="meta">No due date</span>
-              {% endif %}
+              <span class="meta">{% if task.assignee %}{{ task.assignee }}{% else %}Unassigned{% endif %}</span>
             </div>
             <h2>{{ task.title }}</h2>
-            <p class="assignee">{% if task.assignee %}{{ task.assignee }}{% else %}Unassigned{% endif %}</p>
+            <p class="assignee">{% if task.due_date %}{{ task.due_date.strftime('%b %d, %Y') }}{% else %}No date{% endif %}</p>
           </a>
         </li>
       {% endfor %}

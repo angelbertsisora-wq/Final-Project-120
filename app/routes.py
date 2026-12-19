@@ -1,12 +1,20 @@
+import os
 from datetime import datetime
 
-from flask import Blueprint, abort, flash, redirect, render_template, request, url_for
+from flask import Blueprint, abort, flash, redirect, render_template, request, send_from_directory, url_for
 
 from app import db
 from app.models import STATUSES, Task
 from app.repository import TaskRepository
 
 bp = Blueprint("tasks", __name__)
+
+IMAGE_DIR = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", "images"))
+
+
+@bp.route("/images/<path:filename>")
+def image(filename):
+    return send_from_directory(IMAGE_DIR, filename)
 
 
 @bp.app_context_processor
