@@ -78,7 +78,7 @@ Port **8000** on the host maps to port **8000** in the web container. The web co
 
 ## Design pattern
 
-`app/repository.py` contains `TaskRepository`. The write-up is [docs/Task-Desk-Project-Documentation 1.1.docx.pdf](docs/Task-Desk-Project-Documentation%201.1.docx.pdf). Screenshots from a local run are in [screenshots](screenshots).
+`app/repository.py` contains `TaskRepository`. Screenshots from a local run are in [screenshots](screenshots).
 
 ## Project layout
 
@@ -95,7 +95,6 @@ wsgi.py             Process entry point; creates tables on startup
 Dockerfile          Web image
 docker-compose.yml  Web service and PostgreSQL service
 .env.example        Environment variable names
-docs/               Project documentation and diagram
 screenshots/        Captures from a local run of the app and Docker commands
 ```
 
