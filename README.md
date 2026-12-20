@@ -65,8 +65,12 @@ The first start creates the `tasks` table and inserts four sample tasks. Later s
 | Inspect the web container | `docker inspect taskdesk-web` |
 | Stop the web container | `docker stop taskdesk-web` |
 | Start the web container again | `docker start taskdesk-web` |
+| Remove the stopped web container | `docker rm taskdesk-web` |
+| Recreate a removed container | `docker compose up -d` |
 | Stop Compose services | `docker compose down` |
 | List volumes | `docker volume ls` |
+
+`docker rm` deletes a stopped container. It does not delete the image or the `pgdata` volume. `docker compose up -d` creates `taskdesk-web` again from the Compose file, and the saved tasks are still there.
 
 `docker compose down` stops the containers and keeps the `pgdata` volume, so tasks are still there on the next `docker compose up -d`. Adding `-v` deletes that volume and the saved tasks.
 
@@ -74,7 +78,7 @@ Port **8000** on the host maps to port **8000** in the web container. The web co
 
 ## Design pattern
 
-`app/repository.py` contains `TaskRepository`. The write-up, diagram, code explanation, and video script are in [docs/Project-Documentation.md](docs/Project-Documentation.md). The PDF copy is [docs/Project-Documentation.pdf](docs/Project-Documentation.pdf). To regenerate it, open [docs/Project-Documentation.html](docs/Project-Documentation.html) in a browser and choose Print, then Save as PDF. Screenshots from a local run are in [screenshots](screenshots).
+`app/repository.py` contains `TaskRepository`. The write-up is [docs/Task-Desk-Project-Documentation 1.1.docx.pdf](docs/Task-Desk-Project-Documentation%201.1.docx.pdf). Screenshots from a local run are in [screenshots](screenshots).
 
 ## Project layout
 
@@ -86,13 +90,16 @@ app/                Flask application
   seed.py           Sample tasks for an empty database
   templates/        Browser pages
   static/style.css  Page styles
+images/             Logo and back button shown on the pages
 wsgi.py             Process entry point; creates tables on startup
 Dockerfile          Web image
 docker-compose.yml  Web service and PostgreSQL service
 .env.example        Environment variable names
 docs/               Project documentation and diagram
+screenshots/        Captures from a local run of the app and Docker commands
 ```
 
 ## Group members
 
-Add the names of the group members here before submission.
+- Irvin O. Demonguitan
+- Angelbert M. Sisora
