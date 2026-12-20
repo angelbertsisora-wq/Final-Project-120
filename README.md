@@ -80,7 +80,7 @@ Port **8000** on the host maps to port **8000** in the web container. The web co
 
 `app/repository.py` contains `TaskRepository`. Screenshots from a local run are in [screenshots](screenshots).
 
-## Project layout
+## Project Layout
 
 ```
 app/                Flask application
