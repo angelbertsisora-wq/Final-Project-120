@@ -23,7 +23,7 @@
       {% if messages %}
         <div class="notices">
           {% for category, message in messages %}
-            <p class="notice notice-{{ category }}">{{ message }}</p>
+            <p class="notice notice-{{ category }}{% if message == 'Task deleted.' %} notice-temporary{% endif %}">{{ message }}</p>
           {% endfor %}
         </div>
       {% endif %}
@@ -33,5 +33,14 @@
       {% block content %}{% endblock %}
     </main>
   </div>
+  <script>
+    document.querySelectorAll(".notice-temporary").forEach((notice) => {
+      window.setTimeout(() => {
+        const list = notice.parentElement;
+        notice.remove();
+        if (list && !list.querySelector(".notice")) list.remove();
+      }, 2000);
+    });
+  </script>
 </body>
 </html>

@@ -7,7 +7,9 @@
         <img src="{{ url_for('tasks.image', filename='back_button.png') }}" alt="">
       </a>
     {% else %}
-      <a href="{{ url_for('tasks.index') }}">Back to tasks</a>
+      <a class="back-button" href="{{ url_for('tasks.index') }}" aria-label="Back to tasks">
+        <img src="{{ url_for('tasks.image', filename='back_button.png') }}" alt="">
+      </a>
     {% endif %}
   </p>
   <section class="panel">

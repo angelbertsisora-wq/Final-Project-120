@@ -31,9 +31,32 @@
     </div>
     <div class="actions">
       <a class="button" href="{{ url_for('tasks.edit', task_id=task.id) }}">Edit task</a>
-      <form method="post" action="{{ url_for('tasks.delete', task_id=task.id) }}" onsubmit="return confirm('Delete this task?');">
-        <button class="button button-quiet" type="submit">Delete</button>
-      </form>
+      <button class="button button-quiet" type="button" id="open-delete">Delete</button>
     </div>
   </article>
+
+  <form id="delete-form" method="post" action="{{ url_for('tasks.delete', task_id=task.id) }}" hidden></form>
+
+  <dialog class="modal" id="delete-dialog" aria-labelledby="delete-title">
+    <p class="eyebrow">Delete task</p>
+    <h2 id="delete-title">Delete this task?</h2>
+    <p class="muted">{{ task.title }} will be removed from the list.</p>
+    <div class="actions modal-actions">
+      <button class="button button-quiet" type="button" id="cancel-delete">Cancel</button>
+      <button class="button" type="submit" form="delete-form">Delete</button>
+    </div>
+  </dialog>
+
+  <script>
+    const deleteDialog = document.getElementById("delete-dialog");
+    document.getElementById("open-delete").addEventListener("click", () => {
+      deleteDialog.showModal();
+    });
+    document.getElementById("cancel-delete").addEventListener("click", () => {
+      deleteDialog.close();
+    });
+    deleteDialog.addEventListener("click", (event) => {
+      if (event.target === deleteDialog) deleteDialog.close();
+    });
+  </script>
 {% endblock %}

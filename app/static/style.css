@@ -270,6 +270,31 @@ input:focus, textarea:focus, select:focus {
 .actions { justify-content: flex-start; margin-top: 0.4rem; }
 .empty { text-align: left; }
 
+.modal {
+  width: min(26rem, calc(100vw - 2rem));
+  margin: auto;
+  padding: 1.5rem;
+  border: 0;
+  border-radius: 1.2rem;
+  background: var(--card);
+  color: var(--ink);
+  box-shadow: var(--shadow);
+  font-family: inherit;
+}
+
+.modal::backdrop {
+  background: rgba(30, 26, 23, 0.42);
+}
+
+.modal h2 { margin: 0.2rem 0 0.45rem; }
+
+.modal .muted { margin: 0; }
+
+.modal-actions {
+  justify-content: flex-end;
+  margin-top: 1.25rem;
+}
+
 @media (max-width: 680px) {
   .facts, .split, .topbar { display: grid; }
   .topbar .button { width: fit-content; }
